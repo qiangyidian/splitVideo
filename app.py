@@ -21,6 +21,7 @@ logger = logging.getLogger(__name__)
 DEFAULT_SEGMENT_SECONDS = 3600
 MIN_SEGMENT_SECONDS = 60
 MAX_SEGMENT_SECONDS = 720 * 60
+REMAINDER_EPSILON = 1.0
 
 app = Flask(__name__)
 
@@ -281,8 +282,24 @@ def _split_video(job_id, input_path, output_base, segment_seconds):
         )
         _log_job(job_id, "正在读取视频时长")
         duration = _ffprobe_duration(input_path, ffprobe_path)
-        total = max(1, int(math.ceil(duration / segment_seconds)))
+        full_segments = 0
+        if segment_seconds > 0:
+            full_segments = int(duration // segment_seconds)
+        remainder = max(0.0, duration - (full_segments * segment_seconds))
+        if full_segments == 0 and duration > 0:
+            total = 1
+        else:
+            total = full_segments + (1 if remainder > REMAINDER_EPSILON else 0)
+        total = max(1, total)
         _update_job(job_id, total=total, duration=duration)
+        _log_job(
+            job_id,
+            (
+                "计算分段: 时长 {:.2f}s, 分段 {:.2f}s, 完整段 {}, 余量 {:.2f}s"
+            ).format(duration, segment_seconds, full_segments, remainder),
+        )
+        if 0 < remainder <= REMAINDER_EPSILON:
+            _log_job(job_id, "尾段不足 1 秒，自动忽略")
 
         base_name = os.path.splitext(os.path.basename(input_path))[0]
         output_dir = _create_unique_dir(output_base, base_name)
