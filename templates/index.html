@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>一小时切分</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}" />
+  </head>
+  <body>
+    <div class="grain"></div>
+    <div class="glow"></div>
+    <main class="shell">
+      <header class="hero">
+        <div class="badge">本地工具</div>
+        <h1>一小时切分</h1>
+        <p class="lead">
+          将长视频按一小时切分，让每个文件都不超过 60 分钟限制。
+        </p>
+        <div class="callouts">
+          <div class="callout">
+            <span class="label">分段时长</span>
+            <span class="value" id="segmentPreview">60:00</span>
+          </div>
+          <div class="callout">
+            <span class="label">输出目录</span>
+            <span class="value" id="outputPreview">请先选择路径</span>
+          </div>
+        </div>
+        <ul class="details">
+          <li>按源文件名创建新文件夹。</li>
+          <li>输出为 MP4（H.264 + AAC），兼容性更好。</li>
+          <li>本地使用 ffmpeg 处理（需安装并加入 PATH）。</li>
+          <li>分段时长可调（单位：分钟）。</li>
+        </ul>
+      </header>
+      <section class="panel">
+        <form id="splitForm" class="form">
+          <div class="field">
+            <label for="inputPath">源视频</label>
+            <div class="input-row">
+              <input
+                id="inputPath"
+                name="inputPath"
+                type="text"
+                placeholder="选择视频文件或粘贴完整路径"
+                autocomplete="off"
+              />
+              <button class="ghost" type="button" id="pickInput">选择</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="outputBase">目标文件夹（基目录）</label>
+            <div class="input-row">
+              <input
+                id="outputBase"
+                name="outputBase"
+                type="text"
+                placeholder="选择用于存放新目录的文件夹"
+                autocomplete="off"
+              />
+              <button class="ghost" type="button" id="pickOutput">选择</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="segmentMinutes">分段时长（分钟）</label>
+            <div class="input-row">
+              <input
+                id="segmentMinutes"
+                name="segmentMinutes"
+                type="number"
+                min="1"
+                max="720"
+                step="1"
+                value="60"
+                placeholder="例如 60 表示 1 小时"
+              />
+              <span class="unit">分钟</span>
+            </div>
+          </div>
+          <div class="field note">
+            <span class="note-title">输出目录</span>
+            <span class="note-body" id="resultPath">-</span>
+          </div>
+          <div class="actions">
+            <button class="primary" type="submit" id="startSplit">
+              开始切分
+            </button>
+            <button class="ghost" type="button" id="resetForm">重置</button>
+          </div>
+        </form>
+        <div class="status">
+          <div class="status-header">
+            <span id="statusLabel">空闲</span>
+            <span id="statusMeta">等待选择</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+          <div class="log" id="log"></div>
+        </div>
+      </section>
+    </main>
+    <footer class="footer">
+      <span>仅本地处理，关闭窗口即可停止。</span>
+    </footer>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+  </body>
+</html>
